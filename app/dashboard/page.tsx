@@ -2,26 +2,14 @@
 
 import { booksData } from "@/data/booksData";
 import { Book } from "@/types/book";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import BookModal from "@/components/BookModal";
 import BookCard from "@/components/BookCard";
+import Navbar from "@/components/Navbar";
 import "@/styles/dashboard.css";
 
 export default function BookStore() {
-  const [isLoading, setIsLoading] = useState(true);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
-
-  useEffect(() => {
-    // Simulating the window 'load' event
-    const handleLoad = () => setIsLoading(false);
-
-    if (document.readyState === "complete") {
-      handleLoad();
-    } else {
-      window.addEventListener("load", handleLoad);
-      return () => window.removeEventListener("load", handleLoad);
-    }
-  }, []);
 
   const handleCardClick = (book: Book) => {
     setSelectedBook(book);
@@ -32,23 +20,38 @@ export default function BookStore() {
   };
 
   return (
-    <div className={`container flex ${selectedBook ? "show" : ""}`}>
-      <div className={`subcontainer ${isLoading ? "loading" : ""}`}>
-        {/* Overlay */}
-        <div className="overlay" onClick={handleOverlayClick}></div>
+    <div className={`dashboard-page ${selectedBook ? "show" : ""}`}>
+      <Navbar />
+      <main className="dashboard-main">
+        <header className="dashboard-heading">
+          <div>
+            <p className="dashboard-eyebrow">YOUR NEXT GOOD READ</p>
+            <h1>Explore the library</h1>
+            <p className="dashboard-description">
+              Find a story to settle into.
+            </p>
+          </div>
+          <span className="dashboard-book-count">
+            {booksData.length} books
+          </span>
+        </header>
 
-        {/* Modal */}
-        <BookModal selectedBook={selectedBook} />
-
-        {/* Book Cards */}
-        {booksData.map((book) => (
-          <BookCard
-            key={book.id}
-            book={book}
-            handleCardClick={handleCardClick}
-          />
-        ))}
-      </div>
+        <section className="dashboard-books" aria-label="Book collection">
+          {booksData.map((book) => (
+            <BookCard
+              key={book.id}
+              book={book}
+              handleCardClick={handleCardClick}
+            />
+          ))}
+        </section>
+      </main>
+      <div
+        className="overlay"
+        onClick={handleOverlayClick}
+        aria-hidden="true"
+      ></div>
+      <BookModal selectedBook={selectedBook} />
     </div>
   );
 }
